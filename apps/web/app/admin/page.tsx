@@ -1,4 +1,8 @@
-export default function AdminPage() {
+import { requireRole } from "@/lib/auth";
+
+export default async function AdminPage() {
+  await requireRole(["admin"]);
+
   return (
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 24px" }}>
       <h1>Admin Dashboard</h1>

@@ -26,8 +26,8 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     service = AuthService(UserRepository(db))
     try:
-        token = service.login(payload.email, payload.password)
-        return TokenResponse(access_token=token)
+        result = service.login(payload.email, payload.password)
+        return TokenResponse(**result)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
 

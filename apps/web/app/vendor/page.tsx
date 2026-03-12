@@ -1,7 +1,10 @@
 import { VendorCreateBusinessForm } from "@/components/forms/vendor-create-business-form";
 import { getBusinessCategories } from "@/lib/categories";
+import { requireRole } from "@/lib/auth";
 
 export default async function VendorPage() {
+  await requireRole(["vendor", "admin"]);
+
   const categories = await getBusinessCategories().catch(() => []);
 
   return (

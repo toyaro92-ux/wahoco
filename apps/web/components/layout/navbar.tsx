@@ -1,3 +1,8 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getAuth, getDashboardHref } from "@/lib/auth";
+
 const navItems = [
   { label: "Directory", href: "/directory" },
   { label: "Jobs", href: "/jobs" },
@@ -7,7 +12,18 @@ const navItems = [
   { label: "Resources", href: "/resources" },
 ];
 
-export function Navbar() {
+export async function Navbar() {
+  const auth = await getAuth();
+
+  async function logout() {
+    "use server";
+
+    const cookieStore = await cookies();
+    cookieStore.delete("session");
+    cookieStore.delete("role");
+    redirect("/");
+  }
+
   return (
     <header
       style={{
@@ -29,16 +45,39 @@ export function Navbar() {
           gap: 24,
         }}
       >
-        <a href="/" style={{ fontWeight: 700, fontSize: 20 }}>
+        <Link href="/" style={{ fontWeight: 700, fontSize: 20 }}>
           Harambee DMV
-        </a>
-        <nav style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+        </Link>
+
+        <nav style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
           {navItems.map((item) => (
-            <a key={item.href} href={item.href}>
+            <Link key={item.href} href={item.href}>
               {item.label}
-            </a>
+            </Link>
           ))}
-          <a href="/sign-in">Sign In</a>
+
+          {auth.isLoggedIn ? (
+            <>
+              <Link href={getDashboardHref(auth.role)}>Dashboard</Link>
+
+              <form action={logout} style={{ margin: 0 }}>
+                <button
+                  type="submit"
+                  style={{
+                    background: "transparent",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: 8,
+                    padding: "8px 12px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Logout
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link href="/sign-in">Sign In</Link>
+          )}
         </nav>
       </div>
     </header>

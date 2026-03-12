@@ -1,33 +1,16 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState } from "react";
+import { signInAction } from "./actions";
 
-import { login, setAccessToken } from "@/lib/api";
+type SignInState = {
+  error?: string;
+};
+
+const initialState: SignInState = {};
 
 export default function SignInPage() {
-  const router = useRouter();
-
-  const [email, setEmail] = useState("tony@example.com");
-  const [password, setPassword] = useState("Password123!");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      const result = await login(email, password);
-      setAccessToken(result.access_token);
-      router.push("/dashboard");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign in failed");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [state, formAction, pending] = useActionState(signInAction, initialState);
 
   return (
     <div style={{ maxWidth: 520, margin: "0 auto", padding: "64px 24px" }}>
@@ -37,7 +20,7 @@ export default function SignInPage() {
       </p>
 
       <form
-        onSubmit={handleSubmit}
+        action={formAction}
         style={{
           display: "grid",
           gap: 16,
@@ -53,9 +36,9 @@ export default function SignInPage() {
           </label>
           <input
             id="email"
+            name="email"
             type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            defaultValue="admin@example.com"
             required
             style={{
               width: "100%",
@@ -72,9 +55,9 @@ export default function SignInPage() {
           </label>
           <input
             id="password"
+            name="password"
             type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            defaultValue="password123"
             required
             style={{
               width: "100%",
@@ -85,7 +68,7 @@ export default function SignInPage() {
           />
         </div>
 
-        {error ? (
+        {state?.error ? (
           <div
             style={{
               padding: 12,
@@ -95,24 +78,24 @@ export default function SignInPage() {
               border: "1px solid #f3b3b3",
             }}
           >
-            {error}
+            {state.error}
           </div>
         ) : null}
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={pending}
           style={{
             padding: "12px 16px",
             borderRadius: 8,
             border: "none",
             background: "#111",
             color: "#fff",
-            cursor: loading ? "not-allowed" : "pointer",
-            opacity: loading ? 0.7 : 1,
+            cursor: pending ? "not-allowed" : "pointer",
+            opacity: pending ? 0.7 : 1,
           }}
         >
-          {loading ? "Signing in..." : "Sign In"}
+          {pending ? "Signing in..." : "Sign In"}
         </button>
       </form>
     </div>

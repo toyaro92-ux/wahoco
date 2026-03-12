@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.models.enums import UserStatus
 from app.models.role import Role
@@ -11,10 +11,18 @@ class UserRepository:
         self.db = db
 
     def get_by_id(self, user_id: str) -> User | None:
-        return self.db.get(User, user_id)
+        return self.db.scalar(
+            select(User)
+            .options(selectinload(User.roles).selectinload(UserRole.role))
+            .where(User.id == user_id)
+        )
 
     def get_by_email(self, email: str) -> User | None:
-        return self.db.scalar(select(User).where(User.email == email))
+        return self.db.scalar(
+            select(User)
+            .options(selectinload(User.roles).selectinload(UserRole.role))
+            .where(User.email == email)
+        )
 
     def create(self, *, email: str, password_hash: str) -> User:
         user = User(
@@ -34,4 +42,4 @@ class UserRepository:
         self.db.add(UserRole(user_id=user.id, role_id=member_role.id))
         self.db.commit()
         self.db.refresh(user)
-        return user
+        return self.get_by_id(user.id)
