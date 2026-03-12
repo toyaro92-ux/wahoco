@@ -10,10 +10,16 @@ router = APIRouter()
 
 @router.get("/", response_model=list[CategoryResponse])
 def list_categories(
-    category_type: str = Query(..., min_length=1),
+    category_type: str | None = Query(None, min_length=1),
     db: Session = Depends(get_db),
 ):
-    items = CategoryRepository(db).list_by_type(category_type)
+    repo = CategoryRepository(db)
+
+    if category_type:
+        items = repo.list_by_type(category_type)
+    else:
+        items = repo.list_all()
+
     return [
         CategoryResponse(
             id=str(item.id),

@@ -8,13 +8,14 @@ class CategoryRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def list_by_type(self, category_type: str) -> list[Category]:
-        query = (
-            select(Category)
-            .where(Category.category_type == category_type, Category.is_active.is_(True))
-            .order_by(Category.name.asc())
-        )
-        return list(self.db.scalars(query).all())
+    def list_all(self) -> list[Category]:
+        stmt = select(Category).order_by(Category.name)
+        return list(self.db.scalars(stmt).all())
 
-    def get_by_slug(self, slug: str) -> Category | None:
-        return self.db.scalar(select(Category).where(Category.slug == slug))
+    def list_by_type(self, category_type: str) -> list[Category]:
+        stmt = (
+            select(Category)
+            .where(Category.category_type == category_type)
+            .order_by(Category.name)
+        )
+        return list(self.db.scalars(stmt).all())
